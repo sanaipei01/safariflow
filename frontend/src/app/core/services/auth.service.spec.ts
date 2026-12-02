@@ -30,7 +30,7 @@ describe('AuthService', () => {
     localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'auth/login', children: [] }]),
+        provideRouter([{ path: 'auth/login', children: [] }, { path: 'welcome', children: [] }]),
         provideHttpClient(),
         provideHttpClientTesting(),
       ],

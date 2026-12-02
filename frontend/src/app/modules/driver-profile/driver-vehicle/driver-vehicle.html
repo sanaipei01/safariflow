@@ -1,0 +1,42 @@
+<h2>My Vehicle</h2>
+
+@if (loading()) {
+  <p class="muted">Loading...</p>
+} @else {
+  @if (errorMessage(); as message) {
+    <p-message severity="error" role="alert">{{ message }}</p-message>
+  }
+
+  @if (driver(); as d) {
+    <section class="card">
+      <dl>
+        <div>
+          <dt>Plate number</dt>
+          <dd>{{ d.vehiclePlate }}</dd>
+        </div>
+        <div>
+          <dt>Make and model</dt>
+          <dd>{{ d.vehicleMake }} {{ d.vehicleModel }} ({{ d.vehicleYear }})</dd>
+        </div>
+        <div>
+          <dt>Seats</dt>
+          <dd>{{ d.vehicleCapacity }}</dd>
+        </div>
+        <div>
+          <dt>Insurance policy</dt>
+          <dd>{{ d.insurancePolicyNumber }}</dd>
+        </div>
+        <div>
+          <dt>Insurance expires</dt>
+          <dd>{{ d.insuranceExpiry | date: 'd MMM y' }}</dd>
+        </div>
+        <div>
+          <dt>Sacco</dt>
+          <dd>{{ d.saccoName ?? '-' }}</dd>
+        </div>
+      </dl>
+    </section>
+  } @else if (!errorMessage()) {
+    <p class="muted">Register as a driver to add your vehicle.</p>
+  }
+}

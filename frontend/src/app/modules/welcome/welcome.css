@@ -12,7 +12,10 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 2rem;
-  padding: 3rem clamp(1.5rem, 6vw, 4.5rem);
+  padding: calc(3rem + env(safe-area-inset-top, 0px))
+    calc(clamp(1.5rem, 6vw, 4.5rem) + env(safe-area-inset-right, 0px))
+    calc(3rem + env(safe-area-inset-bottom, 0px))
+    calc(clamp(1.5rem, 6vw, 4.5rem) + env(safe-area-inset-left, 0px));
   overflow: hidden;
   background: var(--brand-dark);
   color: #ffffff;
@@ -123,7 +126,10 @@
 .choices {
   display: flex;
   align-items: center;
-  padding: 3rem clamp(1.5rem, 6vw, 4rem);
+  padding: calc(3rem + env(safe-area-inset-top, 0px))
+    calc(clamp(1.5rem, 6vw, 4rem) + env(safe-area-inset-right, 0px))
+    calc(3rem + env(safe-area-inset-bottom, 0px))
+    calc(clamp(1.5rem, 6vw, 4rem) + env(safe-area-inset-left, 0px));
   background: var(--bg);
 }
 
@@ -157,6 +163,7 @@
 .choice {
   display: flex;
   align-items: center;
+  min-width: 0;
   gap: 1rem;
   margin-bottom: 1rem;
   padding: 1.1rem 1.25rem;
@@ -200,7 +207,13 @@
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-width: 0;
   gap: 0.15rem;
+}
+
+.choice-text strong,
+.choice-text span {
+  overflow-wrap: anywhere;
 }
 
 .choice-text strong {
@@ -238,7 +251,8 @@
   }
 
   .hero {
-    padding-block: 2rem;
+    padding-block: calc(2rem + env(safe-area-inset-top, 0px))
+      calc(2rem + env(safe-area-inset-bottom, 0px));
   }
 
   .hero::after {

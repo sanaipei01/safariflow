@@ -1,0 +1,26 @@
+<h2>My Trips</h2>
+
+@if (loading()) {
+  <p class="muted">Loading...</p>
+} @else {
+  @if (errorMessage(); as message) {
+    <p-message severity="error" role="alert">{{ message }}</p-message>
+  }
+
+  @for (trip of trips(); track trip.id) {
+    <article class="card">
+      <div class="head">
+        <strong>{{ code(trip.id) }}</strong>
+        <p-tag [value]="statusLabel[trip.status]" [severity]="statusSeverity[trip.status]" />
+      </div>
+      <p>{{ trip.routeNumber ? trip.routeNumber + ' · ' : '' }}{{ trip.routeName }}</p>
+      <p class="muted">{{ trip.from }} → {{ trip.to }}</p>
+      <p class="muted">
+        {{ trip.vehicle ?? '-' }} ·
+        {{ trip.departureAt ? (trip.departureAt | date: 'EEE d MMM, h:mm a') : 'Started live' }}
+      </p>
+    </article>
+  } @empty {
+    <p class="muted">You have no trips yet.</p>
+  }
+}

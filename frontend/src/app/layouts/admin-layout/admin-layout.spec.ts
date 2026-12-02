@@ -59,7 +59,7 @@ describe('AdminLayout', () => {
     const links = Array.from(page.querySelectorAll('nav a')).map((link) =>
       link.textContent?.trim(),
     );
-    expect(links).toEqual(['Matatus', 'Saccos', 'Routes', 'Drivers']);
+    expect(links).toEqual(['Matatus', 'Saccos', 'Routes', 'Stages', 'Drivers', 'Trips']);
   });
 
   it('shows the open section and today in the top bar', async () => {
@@ -94,6 +94,15 @@ describe('AdminLayout', () => {
   it('opens and closes the menu on a narrow screen', async () => {
     await render();
     const sidebar = page.querySelector('.sidebar')!;
+
+    (page.querySelector('.menu-button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(sidebar.classList).toContain('open');
+    expect(page.querySelector('.menu-button')?.getAttribute('aria-label')).toBe('Close menu');
+
+    (page.querySelector('.sidebar-close') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(sidebar.classList).not.toContain('open');
 
     (page.querySelector('.menu-button') as HTMLButtonElement).click();
     await fixture.whenStable();

@@ -1,4 +1,14 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { NonNullableFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -23,6 +33,9 @@ export class MatatuForm implements OnInit {
   private readonly router = inject(Router);
   private readonly matatuId = Number(inject(ActivatedRoute).snapshot.paramMap.get('id')) || null;
 
+  readonly dialogMode = input(false);
+  readonly visible = model(false);
+  readonly saved = output<void>();
   protected readonly isEdit = this.matatuId !== null;
   protected readonly statusOptions = MATATU_STATUS_OPTIONS;
   protected readonly saccos = signal<Sacco[]>([]);
@@ -35,6 +48,17 @@ export class MatatuForm implements OnInit {
     status: ['active' as MatatuStatus],
     saccoId: [0, [Validators.required, Validators.min(1)]],
   });
+
+  constructor() {
+    effect(() => {
+      if (this.dialogMode() && this.visible()) {
+        untracked(() => {
+          this.errorMessage.set(null);
+          this.form.reset({ plateNumber: '', capacity: 14, status: 'active', saccoId: 0 });
+        });
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.saccoService.list().subscribe({
@@ -72,8 +96,23 @@ export class MatatuForm implements OnInit {
       : this.matatuService.create(request);
 
     save$.pipe(finalize(() => this.loading.set(false))).subscribe({
-      next: () => void this.router.navigateByUrl('/admin/matatus'),
+      next: () => {
+        if (this.dialogMode()) {
+          this.visible.set(false);
+          this.saved.emit();
+        } else {
+          void this.router.navigateByUrl('/admin/matatus');
+        }
+      },
       error: (error: unknown) => this.errorMessage.set(getErrorMessage(error)),
     });
+  }
+
+  protected close(): void {
+    if (this.dialogMode()) {
+      this.visible.set(false);
+    } else {
+      void this.router.navigateByUrl('/admin/matatus');
+    }
   }
 }

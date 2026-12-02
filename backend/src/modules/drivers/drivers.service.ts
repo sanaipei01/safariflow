@@ -5,6 +5,8 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsRelations, Repository } from 'typeorm';
+import { MatatusService } from '../matatus/matatus.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { ListDriversQueryDto } from './dto/list-drivers-query.dto';
 import { DriverDetails, SaveDriverDto } from './dto/save-driver.dto';
 import { Driver } from './entities/driver.entity';
@@ -27,6 +29,8 @@ export class DriversService {
   constructor(
     @InjectRepository(Driver)
     private readonly driversRepository: Repository<Driver>,
+    private readonly matatusService: MatatusService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async register(userId: number, dto: SaveDriverDto): Promise<Driver> {
@@ -87,26 +91,50 @@ export class DriversService {
     return driver;
   }
 
-  approve(id: number): Promise<Driver> {
-    return this.decide(id, { status: DriverStatus.APPROVED });
+  /** Approving adds the driver's vehicle to the Matatus list under the chosen Sacco. */
+  async approve(id: number, saccoId: number): Promise<Driver> {
+    const driver = await this.findPending(id);
+    await this.matatusService.ensureForVehicle(
+      driver.vehiclePlate,
+      driver.vehicleCapacity,
+      saccoId,
+    );
+    const approved = await this.decide(id, { status: DriverStatus.APPROVED });
+    await this.notifications.notifyMany(
+      [driver.userId],
+      'Registration approved',
+      'You are approved. An admin can now give you trips.',
+    );
+    return approved;
   }
 
-  reject(id: number, reason: string): Promise<Driver> {
-    return this.decide(id, {
+  async reject(id: number, reason: string): Promise<Driver> {
+    const driver = await this.findPending(id);
+    const rejected = await this.decide(id, {
       status: DriverStatus.REJECTED,
       rejectionReason: reason,
     });
+    await this.notifications.notifyMany(
+      [driver.userId],
+      'Registration rejected',
+      `Your registration was rejected: ${reason}`,
+    );
+    return rejected;
   }
 
   /** Only a pending application can be decided, so a decision is never silently overwritten. */
-  private async decide(
-    id: number,
-    changes: Pick<Driver, 'status'> & Partial<Pick<Driver, 'rejectionReason'>>,
-  ): Promise<Driver> {
+  private async findPending(id: number): Promise<Driver> {
     const driver = await this.findOne(id);
     if (driver.status !== DriverStatus.PENDING) {
       throw new ConflictException(`This driver is already ${driver.status}`);
     }
+    return driver;
+  }
+
+  private async decide(
+    id: number,
+    changes: Pick<Driver, 'status'> & Partial<Pick<Driver, 'rejectionReason'>>,
+  ): Promise<Driver> {
     await this.driversRepository.update(id, {
       rejectionReason: null,
       ...changes,

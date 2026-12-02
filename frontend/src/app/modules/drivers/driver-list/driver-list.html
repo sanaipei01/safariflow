@@ -17,7 +17,12 @@
   <p-message severity="error" role="alert">{{ message }}</p-message>
 }
 
-<p-table [value]="drivers()" [loading]="loading()" [tableStyle]="{ 'min-width': '48rem' }">
+<p-table
+  class="admin-table"
+  [value]="drivers()"
+  [loading]="loading()"
+  [tableStyle]="{ 'min-width': '48rem' }"
+>
   <ng-template #header>
     <tr>
       <th>Driver</th>
@@ -29,19 +34,19 @@
   </ng-template>
   <ng-template #body let-driver>
     <tr>
-      <td>
+      <td data-label="Driver">
         <strong>{{ driver.user.name }}</strong>
         <div class="muted">{{ driver.licenseNumber }}</div>
       </td>
-      <td>
+      <td data-label="Vehicle">
         <strong>{{ driver.vehiclePlate }}</strong>
         <div class="muted">{{ driver.vehicleMake }} {{ driver.vehicleModel }}</div>
       </td>
-      <td>{{ driver.saccoName ?? 'No Sacco' }}</td>
-      <td>
+      <td data-label="Sacco">{{ driver.saccoName ?? 'No Sacco' }}</td>
+      <td data-label="Status">
         <p-tag [value]="driver.status | titlecase" [severity]="severity(driver.status)" />
       </td>
-      <td class="actions">
+      <td class="actions" data-label="Actions">
         <p-button
           [label]="driver.status === 'pending' ? 'Review' : 'View'"
           icon="pi pi-eye"
@@ -78,6 +83,29 @@
 
     <app-driver-details [driver]="driver" />
 
+    @if (driver.status === 'pending' && !rejecting()) {
+      <div class="field approve-sacco">
+        <label for="approve-sacco">Add the vehicle to this Sacco</label>
+        <p-select
+          inputId="approve-sacco"
+          [options]="saccos()"
+          optionLabel="name"
+          optionValue="id"
+          [filter]="true"
+          placeholder="Choose a Sacco"
+          appendTo="body"
+          [ngModel]="saccoId()"
+          (ngModelChange)="saccoId.set($event)"
+          fluid
+        />
+        @if (!saccos().length) {
+          <p-message severity="info" size="small" variant="simple">
+            There are no Saccos yet. Add one on the Saccos page first.
+          </p-message>
+        }
+      </div>
+    }
+
     @if (rejecting()) {
       <div class="field reject-reason">
         <label for="reject-reason">Reason for rejecting {{ driver.user.name }}</label>
@@ -113,7 +141,12 @@
           [outlined]="true"
           (onClick)="startReject()"
         />
-        <p-button label="Approve" icon="pi pi-check" (onClick)="approve(driver)" />
+        <p-button
+          label="Approve"
+          icon="pi pi-check"
+          [disabled]="saccoId() === null"
+          (onClick)="approve(driver)"
+        />
       }
     }
   </ng-template>

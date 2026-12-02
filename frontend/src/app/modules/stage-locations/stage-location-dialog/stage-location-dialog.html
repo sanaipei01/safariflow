@@ -1,0 +1,86 @@
+<p-dialog
+  [header]="stage() ? 'Edit stage' : 'Add stage'"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '28rem' }"
+  [breakpoints]="{ '960px': '92vw' }"
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+>
+  <form id="stage-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (errorMessage(); as message) {
+      <p-message severity="error" role="alert">{{ message }}</p-message>
+    }
+
+    <div class="field">
+      <label for="stage-name">Stage name</label>
+      <input
+        pInputText
+        id="stage-name"
+        type="text"
+        formControlName="name"
+        placeholder="Githurai"
+        fluid
+      />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <p-message severity="error" size="small" variant="simple" role="alert">
+          Enter a stage name.
+        </p-message>
+      }
+    </div>
+
+    <div class="field">
+      <label for="stage-latitude">Latitude</label>
+      <input
+        pInputText
+        id="stage-latitude"
+        type="number"
+        step="any"
+        formControlName="latitude"
+        placeholder="-1.2864"
+        fluid
+      />
+      @if (form.controls.latitude.touched && form.controls.latitude.invalid) {
+        <p-message severity="error" size="small" variant="simple" role="alert">
+          Enter a latitude from -90 to 90.
+        </p-message>
+      }
+    </div>
+
+    <div class="field">
+      <label for="stage-longitude">Longitude</label>
+      <input
+        pInputText
+        id="stage-longitude"
+        type="number"
+        step="any"
+        formControlName="longitude"
+        placeholder="36.8172"
+        fluid
+      />
+      @if (form.controls.longitude.touched && form.controls.longitude.invalid) {
+        <p-message severity="error" size="small" variant="simple" role="alert">
+          Enter a longitude from -180 to 180.
+        </p-message>
+      }
+    </div>
+
+    <p-button
+      label="Use my location"
+      icon="pi pi-map-marker"
+      severity="secondary"
+      [outlined]="true"
+      size="small"
+      (onClick)="useMyLocation()"
+    />
+  </form>
+
+  <ng-template #footer>
+    <p-button label="Cancel" severity="secondary" [outlined]="true" (onClick)="close()" />
+    <p-button
+      [label]="saving() ? 'Saving...' : 'Save stage'"
+      [disabled]="saving()"
+      (onClick)="submit()"
+    />
+  </ng-template>
+</p-dialog>

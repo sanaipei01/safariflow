@@ -6,28 +6,37 @@
   <p-message severity="error" role="alert">{{ message }}</p-message>
 }
 
-<p-table [value]="routes()" [loading]="loading()" [tableStyle]="{ 'min-width': '40rem' }">
+<p-table
+  class="admin-table"
+  [value]="routes()"
+  [loading]="loading()"
+  [tableStyle]="{ 'min-width': '40rem' }"
+>
   <ng-template #header>
     <tr>
+      <th>No.</th>
       <th>Route</th>
       <th>Stages</th>
+      <th>Fare</th>
       <th>Status</th>
       <th><span class="visually-hidden">Actions</span></th>
     </tr>
   </ng-template>
   <ng-template #body let-route>
     <tr>
-      <td>
+      <td data-label="No.">{{ route.routeNumber ?? '-' }}</td>
+      <td data-label="Route">
         <strong>{{ route.name }}</strong>
       </td>
-      <td>{{ stageSummary(route) }}</td>
-      <td>
+      <td data-label="Stages">{{ stageSummary(route) }}</td>
+      <td data-label="Fare">{{ route.fare === null ? '-' : 'KES ' + route.fare }}</td>
+      <td data-label="Status">
         <p-tag
           [value]="route.isActive ? 'Active' : 'Inactive'"
           [severity]="route.isActive ? 'success' : 'secondary'"
         />
       </td>
-      <td class="actions">
+      <td class="actions" data-label="Actions">
         <p-button
           label="Edit"
           icon="pi pi-pencil"
@@ -50,7 +59,7 @@
   </ng-template>
   <ng-template #emptymessage>
     <tr>
-      <td colspan="4">No routes found.</td>
+      <td colspan="6">No routes found.</td>
     </tr>
   </ng-template>
 </p-table>

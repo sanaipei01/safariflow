@@ -1,0 +1,32 @@
+<header>
+  <h2>Notifications</h2>
+  @if (notifications.unread()) {
+    <button type="button" class="link" (click)="notifications.markAllRead()">Mark all read</button>
+  }
+</header>
+
+<ng-content />
+
+<label class="voice">
+  <input
+    type="checkbox"
+    [checked]="notifications.voice()"
+    (change)="notifications.setVoice($any($event.target).checked)"
+  />
+  Read new alerts aloud while this page is open
+</label>
+
+@for (item of notifications.items(); track item.id) {
+  <button
+    type="button"
+    class="item"
+    [class.unread]="!item.read"
+    (click)="notifications.markRead(item.id)"
+  >
+    <strong>{{ item.title }}</strong>
+    <span>{{ item.message }}</span>
+    <small>{{ item.createdAt | date: 'd MMM, h:mm a' }}</small>
+  </button>
+} @empty {
+  <p class="empty">Nothing yet. When a matatu reaches a stage you follow, you will see it here.</p>
+}

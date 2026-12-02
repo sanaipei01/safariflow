@@ -113,4 +113,54 @@ describe('MatatuForm in edit mode', () => {
     expect(plate().value).toBe('KDA 123A');
     http.verify();
   });
+
+  it('updates the existing matatu instead of creating a new one', async () => {
+    TestBed.configureTestingModule({
+      imports: [MatatusModule],
+      providers: [
+        provideRouter([{ path: 'admin/matatus', children: [] }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id: '5' }) } },
+        },
+      ],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(MatatuForm);
+    const page = fixture.nativeElement as HTMLElement;
+
+    fixture.detectChanges();
+    http.expectOne(`${environment.apiUrl}/saccos`).flush([sacco]);
+    http.expectOne(`${environment.apiUrl}/matatus/5`).flush({
+      id: 5,
+      plateNumber: 'KDA 123A',
+      capacity: 33,
+      status: 'active',
+      saccoId: 1,
+      sacco,
+    });
+    await fixture.whenStable();
+
+    const plate = page.querySelector<HTMLInputElement>('#plateNumber')!;
+    plate.value = 'KDA 456B';
+    plate.dispatchEvent(new Event('input'));
+    const saccoSelect = fixture.debugElement.query(By.directive(Select))
+      .componentInstance as Select;
+    saccoSelect.updateModel(1);
+    page.querySelector<HTMLButtonElement>('button[type=submit]')!.click();
+
+    const request = http.expectOne(`${environment.apiUrl}/matatus/5`);
+    expect(request.request.method).toBe('PATCH');
+    expect(request.request.body).toEqual({
+      plateNumber: 'KDA 456B',
+      capacity: 33,
+      status: 'active',
+      saccoId: 1,
+    });
+    request.flush({});
+    await fixture.whenStable();
+    http.verify();
+  });
 });

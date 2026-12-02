@@ -1,0 +1,69 @@
+<section class="nearby">
+  <h2>Find my stage</h2>
+
+  @if (errorMessage(); as message) {
+    <p-message severity="error" role="alert">{{ message }}</p-message>
+  }
+
+  @if (nearby().length) {
+    @if (map(); as src) {
+      <iframe class="map" title="Map of your nearest stage" loading="lazy" [src]="src"></iframe>
+    }
+    @for (stage of nearby(); track stage.id) {
+      <div class="item">
+        <i class="pi pi-map-marker" aria-hidden="true"></i>
+        <span class="info">
+          <strong>{{ stage.name }}</strong>
+          <small>{{ formatDistance(stage.meters) }} away</small>
+        </span>
+        <button
+          type="button"
+          class="bell"
+          [class.on]="isWatched(stage)"
+          [attr.aria-pressed]="isWatched(stage)"
+          [attr.aria-label]="'Notify me when a matatu reaches ' + stage.name"
+          (click)="toggleWatch(stage)"
+        >
+          <i
+            class="pi"
+            [class]="isWatched(stage) ? 'pi-bell' : 'pi-bell-slash'"
+            aria-hidden="true"
+          ></i>
+        </button>
+        @if (directionsTo(stage); as link) {
+          <a [href]="link" target="_blank" rel="noopener">Directions</a>
+        } @else {
+          <small class="empty">Location needed for directions</small>
+        }
+      </div>
+    }
+
+    <h3>Matatus near you</h3>
+    @for (matatu of matatus(); track matatu.tripId) {
+      <div class="item">
+        <i class="pi pi-car" aria-hidden="true"></i>
+        <span class="info">
+          <strong>{{ matatu.plate }}</strong>
+          <small>
+            {{ matatu.routeNumber ? matatu.routeNumber + ' · ' : '' }}{{ matatu.routeName }}
+            @if (matatu.atStage) {
+              · at {{ matatu.atStage }}
+            }
+          </small>
+        </span>
+        <span class="away">{{ formatDistance(matatu.meters) }}</span>
+      </div>
+    } @empty {
+      <p class="empty">No matatus are running near you right now.</p>
+    }
+  }
+
+  <p-button
+    [label]="nearby().length ? 'Refresh' : 'Stages near me'"
+    icon="pi pi-compass"
+    severity="secondary"
+    [outlined]="true"
+    [loading]="busy()"
+    (onClick)="find()"
+  />
+</section>

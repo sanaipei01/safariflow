@@ -1,0 +1,17 @@
+<section>
+  <h3>You are following</h3>
+  @for (stage of followed(); track stage.id) {
+    <span class="chip">
+      {{ stage.name }}
+      <button
+        type="button"
+        [attr.aria-label]="'Stop following ' + stage.name"
+        (click)="stop(stage)"
+      >
+        <i class="pi pi-times" aria-hidden="true"></i>
+      </button>
+    </span>
+  } @empty {
+    <p>No stages yet. Tap the bell under "Stages near me" on Home to follow one.</p>
+  }
+</section>

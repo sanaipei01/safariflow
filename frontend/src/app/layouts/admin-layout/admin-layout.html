@@ -1,9 +1,14 @@
 <div class="shell">
   <aside class="sidebar" id="sidebar" [class.open]="menuOpen()">
-    <a class="logo" routerLink="/admin" (click)="closeMenu()">
-      <span class="logo-mark" aria-hidden="true"><i class="pi pi-car"></i></span>
-      <span class="logo-text">Safari<span>Flow</span></span>
-    </a>
+    <div class="sidebar-head">
+      <a class="logo" routerLink="/admin" (click)="closeMenu()">
+        <span class="logo-mark" aria-hidden="true"><i class="pi pi-car"></i></span>
+        <span class="logo-text">Safari<span>Flow</span></span>
+      </a>
+      <button type="button" class="sidebar-close" aria-label="Close menu" (click)="closeMenu()">
+        <i class="pi pi-times" aria-hidden="true"></i>
+      </button>
+    </div>
 
     <nav aria-label="Admin">
       @for (item of items; track item.url) {
@@ -26,7 +31,7 @@
   </aside>
 
   @if (menuOpen()) {
-    <div class="scrim" (click)="closeMenu()"></div>
+    <button type="button" class="scrim" aria-label="Close menu" (click)="closeMenu()"></button>
   }
 
   <div class="main">
@@ -34,8 +39,8 @@
       <button
         type="button"
         class="menu-button"
-        aria-label="Open menu"
         aria-controls="sidebar"
+        [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'"
         [attr.aria-expanded]="menuOpen()"
         (click)="toggleMenu()"
       >

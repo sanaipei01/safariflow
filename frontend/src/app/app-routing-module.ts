@@ -58,6 +58,17 @@ const routes: Routes = [
         path: 'routes',
         loadChildren: () => import('./modules/routes/routes-module').then((m) => m.RoutesModule),
       },
+      {
+        path: 'stages',
+        loadChildren: () =>
+          import('./modules/stage-locations/stage-locations-module').then(
+            (m) => m.StageLocationsModule,
+          ),
+      },
+      {
+        path: 'trips',
+        loadChildren: () => import('./modules/trips/trips-module').then((m) => m.TripsModule),
+      },
     ],
   },
   {
@@ -80,6 +91,15 @@ const routes: Routes = [
     component: PassengerLayout,
     canActivate: [authGuard, roleGuard],
     data: roles(Role.PASSENGER),
+    children: [
+      {
+        path: '',
+        loadChildren: () =>
+          import('./modules/passenger-search/passenger-search-module').then(
+            (m) => m.PassengerSearchModule,
+          ),
+      },
+    ],
   },
   { path: '**', redirectTo: '' },
 ];

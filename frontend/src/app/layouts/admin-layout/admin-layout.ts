@@ -15,7 +15,9 @@ const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Matatus', url: '/admin/matatus', icon: 'pi-car' },
   { label: 'Saccos', url: '/admin/saccos', icon: 'pi-building' },
   { label: 'Routes', url: '/admin/routes', icon: 'pi-directions' },
+  { label: 'Stages', url: '/admin/stages', icon: 'pi-map-marker' },
   { label: 'Drivers', url: '/admin/drivers', icon: 'pi-users' },
+  { label: 'Trips', url: '/admin/trips', icon: 'pi-calendar' },
 ];
 
 const ROLE_LABELS: Record<string, string> = {

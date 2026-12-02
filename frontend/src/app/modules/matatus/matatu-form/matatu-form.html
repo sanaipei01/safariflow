@@ -1,4 +1,37 @@
-<p-card [header]="isEdit ? 'Edit matatu' : 'Add matatu'" class="form-card">
+@if (dialogMode()) {
+  <p-dialog
+    header="Add matatu"
+    [modal]="true"
+    [draggable]="false"
+    [style]="{ width: '34rem' }"
+    [breakpoints]="{ '960px': '92vw' }"
+    [visible]="visible()"
+    (visibleChange)="visible.set($event)"
+  >
+    <ng-container *ngTemplateOutlet="formContent" />
+    <ng-template #footer>
+      <p-button
+        type="button"
+        label="Cancel"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="close()"
+      />
+      <p-button
+        type="button"
+        [label]="loading() ? 'Saving...' : 'Save matatu'"
+        [disabled]="loading()"
+        (onClick)="submit()"
+      />
+    </ng-template>
+  </p-dialog>
+} @else {
+  <p-card [header]="isEdit ? 'Edit matatu' : 'Add matatu'" class="form-card">
+    <ng-container *ngTemplateOutlet="formContent" />
+  </p-card>
+}
+
+<ng-template #formContent>
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     @if (errorMessage(); as message) {
       <p-message severity="error" role="alert">{{ message }}</p-message>
@@ -68,13 +101,21 @@
       />
     </div>
 
-    <div class="form-actions">
-      <p-button label="Cancel" severity="secondary" [outlined]="true" routerLink="/admin/matatus" />
-      <p-button
-        type="submit"
-        [label]="loading() ? 'Saving...' : 'Save matatu'"
-        [disabled]="loading()"
-      />
-    </div>
+    @if (!dialogMode()) {
+      <div class="form-actions">
+        <p-button
+          type="button"
+          label="Cancel"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="close()"
+        />
+        <p-button
+          type="submit"
+          [label]="loading() ? 'Saving...' : 'Save matatu'"
+          [disabled]="loading()"
+        />
+      </div>
+    }
   </form>
-</p-card>
+</ng-template>
