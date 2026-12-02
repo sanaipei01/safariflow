@@ -1,0 +1,66 @@
+<header class="page-header">
+  <p-button label="Schedule Trip" icon="pi pi-plus" (onClick)="openSchedule()" />
+</header>
+
+@if (errorMessage(); as message) {
+  <p-message severity="error" role="alert">{{ message }}</p-message>
+}
+
+<p-table
+  class="admin-table"
+  [value]="trips()"
+  [loading]="loading()"
+  [tableStyle]="{ 'min-width': '48rem' }"
+>
+  <ng-template #header>
+    <tr>
+      <th>Trip ID</th>
+      <th>Route</th>
+      <th>Vehicle</th>
+      <th>Driver</th>
+      <th>Departure</th>
+      <th>Status</th>
+      <th><span class="visually-hidden">Actions</span></th>
+    </tr>
+  </ng-template>
+  <ng-template #body let-trip>
+    <tr>
+      <td data-label="Trip ID">
+        <strong>{{ code(trip.id) }}</strong>
+      </td>
+      <td data-label="Route">
+        {{ trip.routeNumber ? trip.routeNumber + ' · ' : '' }}{{ trip.routeName }}
+      </td>
+      <td data-label="Vehicle">{{ trip.vehicle ?? '-' }}</td>
+      <td data-label="Driver">{{ trip.driverName ?? '-' }}</td>
+      <td data-label="Departure">
+        {{ trip.departureAt ? (trip.departureAt | date: 'd MMM, h:mm a') : '-' }}
+      </td>
+      <td data-label="Status">
+        <p-tag [value]="label(trip)" [severity]="severity(trip)" />
+      </td>
+      <td class="actions" data-label="Actions">
+        @if (trip.status === 'scheduled') {
+          <p-button
+            label="Cancel"
+            icon="pi pi-times"
+            severity="danger"
+            [outlined]="true"
+            size="small"
+            [ariaLabel]="'Cancel ' + code(trip.id)"
+            (onClick)="confirmCancel(trip)"
+          />
+        }
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="7">No trips yet. Schedule the first one.</td>
+    </tr>
+  </ng-template>
+</p-table>
+
+<app-trip-form-dialog [(visible)]="dialogOpen" (saved)="load()" />
+
+<p-confirmdialog />

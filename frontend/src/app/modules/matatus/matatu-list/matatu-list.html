@@ -1,5 +1,5 @@
 <header class="page-header">
-  <p-button label="Add matatu" icon="pi pi-plus" routerLink="new" />
+  <p-button label="Add matatu" icon="pi pi-plus" (onClick)="openAdd()" />
 </header>
 
 <div class="filters">
@@ -33,8 +33,16 @@
 @if (errorMessage(); as message) {
   <p-message severity="error" role="alert">{{ message }}</p-message>
 }
+@if (successMessage(); as message) {
+  <p-message severity="success" role="status">{{ message }}</p-message>
+}
 
-<p-table [value]="matatus()" [loading]="loading()" [tableStyle]="{ 'min-width': '40rem' }">
+<p-table
+  class="admin-table"
+  [value]="matatus()"
+  [loading]="loading()"
+  [tableStyle]="{ 'min-width': '40rem' }"
+>
   <ng-template #header>
     <tr>
       <th>Plate number</th>
@@ -46,15 +54,15 @@
   </ng-template>
   <ng-template #body let-matatu>
     <tr>
-      <td>
+      <td data-label="Plate number">
         <strong>{{ matatu.plateNumber }}</strong>
       </td>
-      <td>{{ matatu.sacco.name }}</td>
-      <td>{{ matatu.capacity }} seats</td>
-      <td>
+      <td data-label="Sacco">{{ matatu.sacco.name }}</td>
+      <td data-label="Capacity">{{ matatu.capacity }} seats</td>
+      <td data-label="Status">
         <p-tag [value]="matatu.status | titlecase" [severity]="severity(matatu.status)" />
       </td>
-      <td class="actions">
+      <td class="actions" data-label="Actions">
         <p-button
           label="Edit"
           icon="pi pi-pencil"
@@ -82,3 +90,10 @@
 </p-table>
 
 <p-confirmdialog />
+
+<app-matatu-form
+  [dialogMode]="true"
+  [visible]="adding()"
+  (visibleChange)="adding.set($event)"
+  (saved)="onSaved()"
+/>

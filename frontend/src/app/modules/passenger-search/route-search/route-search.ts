@@ -1,7 +1,10 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { finalize } from 'rxjs';
+import { finalize, firstValueFrom } from 'rxjs';
+import { GeolocationService } from '../../../core/services/geolocation.service';
+import { StageLocationService } from '../../../core/services/stage-location.service';
+import { distanceMeters, formatDistance } from '../../../core/utils/distance';
 import { getErrorMessage } from '../../../core/utils/http-error';
 import { RouteMatch, SearchQuery } from '../models/route-match.model';
 import { RecentSearchesService } from '../services/recent-searches.service';
@@ -18,6 +21,8 @@ export class RouteSearch implements OnInit {
   private readonly searchService = inject(RouteSearchService);
   private readonly recentSearches = inject(RecentSearchesService);
   private readonly route = inject(ActivatedRoute);
+  private readonly geolocation = inject(GeolocationService);
+  private readonly stageLocations = inject(StageLocationService);
 
   readonly form = this.formBuilder.group({
     from: ['', Validators.required],
@@ -28,6 +33,8 @@ export class RouteSearch implements OnInit {
   protected readonly searched = signal<SearchQuery | null>(null);
   protected readonly recent = signal<SearchQuery[]>(this.recentSearches.list());
   protected readonly loading = signal(false);
+  protected readonly locating = signal(false);
+  protected readonly nearestNote = signal<string | null>(null);
   protected readonly errorMessage = signal<string | null>(null);
 
   ngOnInit(): void {
@@ -42,6 +49,33 @@ export class RouteSearch implements OnInit {
     const to = queryParamMap.get('to');
     if (from && to) {
       this.useRecent({ from, to });
+    }
+  }
+
+  /** Fills in From with the closest stage to the passenger that is on a route. */
+  protected async useMyLocation(): Promise<void> {
+    this.locating.set(true);
+    this.errorMessage.set(null);
+    try {
+      const me = await this.geolocation.current();
+      const locations = await firstValueFrom(this.stageLocations.list());
+      const nearest = this.stages()
+        .flatMap((name) => {
+          const place = locations.find((item) => item.name.toLowerCase() === name.toLowerCase());
+          return place ? [{ name, meters: distanceMeters(me, place) }] : [];
+        })
+        .sort((a, b) => a.meters - b.meters)[0];
+
+      if (nearest) {
+        this.form.controls.from.setValue(nearest.name);
+        this.nearestNote.set(`${nearest.name} is ${formatDistance(nearest.meters)} from you.`);
+      } else {
+        this.errorMessage.set('No stage on a route has a saved location yet.');
+      }
+    } catch {
+      this.errorMessage.set('Could not get your location. Allow location access and try again.');
+    } finally {
+      this.locating.set(false);
     }
   }
 

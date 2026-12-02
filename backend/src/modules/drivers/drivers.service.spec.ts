@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { MatatusService } from '../matatus/matatus.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { DriversService } from './drivers.service';
 import { DriverDetails } from './dto/save-driver.dto';
 import { Driver } from './entities/driver.entity';
@@ -46,6 +47,7 @@ type Condition = Partial<Driver>;
 describe('DriversService', () => {
   let drivers: Driver[];
   let addedVehicles: unknown[][];
+  let notified: { userIds: number[]; title: string; message: string }[];
   let service: DriversService;
 
   const matches = (driver: Driver, condition: Condition) =>
@@ -56,6 +58,7 @@ describe('DriversService', () => {
   beforeEach(() => {
     drivers = [buildDriver()];
     addedVehicles = [];
+    notified = [];
 
     // A minimal in-memory stand-in for the TypeORM repository.
     const driversRepository = {
@@ -90,7 +93,17 @@ describe('DriversService', () => {
       },
     } as unknown as MatatusService;
 
-    service = new DriversService(driversRepository, matatusService);
+    const notifications = {
+      notifyMany: async (userIds: number[], title: string, message: string) => {
+        notified.push({ userIds, title, message });
+      },
+    } as NotificationsService;
+
+    service = new DriversService(
+      driversRepository,
+      matatusService,
+      notifications,
+    );
   });
 
   const otherDriver = (overrides: Partial<Driver>) =>
@@ -178,6 +191,25 @@ describe('DriversService', () => {
 
       expect(driver.status).toBe(DriverStatus.APPROVED);
       expect(addedVehicles).toEqual([['KDA 123A', 14, 5]]);
+    });
+
+    it('tells the driver when the registration is decided', async () => {
+      await service.approve(1, 5);
+      drivers[0].status = DriverStatus.PENDING;
+      await service.reject(1, 'Wrong plate');
+
+      expect(notified.map((item) => item.title)).toEqual([
+        'Registration approved',
+        'Registration rejected',
+      ]);
+      expect(notified[1].message).toContain('Wrong plate');
+      expect(notified[0].userIds).toEqual([drivers[0].userId]);
+    });
+
+    it('does not tell the driver when the vehicle cannot be added', async () => {
+      await expect(service.approve(1, 99)).rejects.toThrow(BadRequestException);
+
+      expect(notified).toHaveLength(0);
     });
 
     it('leaves the registration pending when the vehicle cannot be added', async () => {

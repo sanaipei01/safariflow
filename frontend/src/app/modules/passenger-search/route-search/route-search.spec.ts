@@ -2,6 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { GeolocationService } from '../../../core/services/geolocation.service';
+import { StageLocationService } from '../../../core/services/stage-location.service';
 import { RouteMatch } from '../models/route-match.model';
 import { RouteSearchService } from '../services/route-search.service';
 import { PassengerSearchModule } from '../passenger-search-module';
@@ -26,6 +28,12 @@ const runningTrip = {
 
 describe('RouteSearch', () => {
   const search = vi.fn();
+  const position = vi.fn();
+  const locations = [
+    { id: 1, name: 'Thika', latitude: -1.0332, longitude: 37.0693 },
+    { id: 2, name: 'Githurai', latitude: -1.199, longitude: 36.914 },
+    { id: 3, name: 'Kasarani', latitude: -1.2289, longitude: 36.9044 },
+  ];
 
   async function render(params: Record<string, string> = {}) {
     TestBed.configureTestingModule({
@@ -36,6 +44,8 @@ describe('RouteSearch', () => {
           provide: ActivatedRoute,
           useValue: { snapshot: { queryParamMap: convertToParamMap(params) } },
         },
+        { provide: GeolocationService, useValue: { current: position } },
+        { provide: StageLocationService, useValue: { list: () => of(locations) } },
         {
           provide: RouteSearchService,
           useValue: { stages: () => of(['CBD', 'Githurai', 'Thika']), search },
@@ -56,6 +66,7 @@ describe('RouteSearch', () => {
   beforeEach(() => {
     localStorage.clear();
     search.mockReset().mockReturnValue(of([thikaRoad]));
+    position.mockReset().mockResolvedValue({ latitude: -1.2, longitude: 36.91 });
   });
 
   it('shows each route found with its stops in order', async () => {
@@ -145,5 +156,35 @@ describe('RouteSearch', () => {
     expect(page.querySelector('[role="alert"]')?.textContent).toContain(
       'Choose two different stages',
     );
+  });
+
+  describe('Use my location', () => {
+    const tap = async (fixture: { whenStable: () => Promise<unknown> }, page: HTMLElement) => {
+      const button = Array.from(page.querySelectorAll('button')).find((item) =>
+        item.textContent?.includes('Use my location'),
+      )!;
+      button.click();
+      await fixture.whenStable();
+    };
+
+    it('fills in From with the nearest stage that is on a route', async () => {
+      const { fixture, page } = await render();
+
+      await tap(fixture, page);
+
+      // Kasarani has a saved location but is not on any route, so Githurai is chosen
+      expect(fixture.componentInstance.form.controls.from.value).toBe('Githurai');
+      expect(page.querySelector('.note')?.textContent).toContain('Githurai is');
+    });
+
+    it('says so when the location cannot be had', async () => {
+      position.mockRejectedValue(new Error('denied'));
+      const { fixture, page } = await render();
+
+      await tap(fixture, page);
+
+      expect(page.querySelector('[role="alert"]')?.textContent).toContain('your location');
+      expect(fixture.componentInstance.form.controls.from.value).toBe('');
+    });
   });
 });

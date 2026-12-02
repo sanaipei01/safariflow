@@ -10,15 +10,21 @@
 
 .search-form {
   display: grid;
-  grid-template-columns: 1fr auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  min-width: 0;
   gap: 0.75rem;
-  align-items: end;
+  align-items: start;
   margin-bottom: 1rem;
+}
+
+.search-form > :not(.field) {
+  margin-top: 1.625rem;
 }
 
 .field {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   gap: 0.25rem;
 }
 
@@ -48,14 +54,23 @@ p-card {
 
 .match-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  min-width: 0;
+  gap: 0.5rem;
   margin-bottom: 0.5rem;
+}
+
+.match-header > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
+  min-width: 0;
   gap: 0.25rem;
   justify-content: flex-end;
 }
@@ -73,6 +88,11 @@ p-card {
   content: '\2192';
   margin: 0 0.5rem;
   color: var(--text-muted);
+}
+
+.stops li {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .stops li.end {
@@ -107,4 +127,15 @@ p-card {
   .search-form {
     grid-template-columns: 1fr;
   }
+
+  .search-form > :not(.field) {
+    margin-top: 0;
+  }
+}
+
+.note {
+  margin: 0 0 1rem;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
 }

@@ -4,9 +4,11 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './modules/auth/auth.module';
 import { DriversModule } from './modules/drivers/drivers.module';
 import { MatatusModule } from './modules/matatus/matatus.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { RouteSearchModule } from './modules/route-search/route-search.module';
 import { RoutesModule } from './modules/routes/routes.module';
 import { SaccosModule } from './modules/saccos/saccos.module';
+import { StageLocationsModule } from './modules/stage-locations/stage-locations.module';
 import { TripsModule } from './modules/trips/trips.module';
 import { UsersModule } from './modules/users/users.module';
 
@@ -29,6 +31,8 @@ import { UsersModule } from './modules/users/users.module';
     DriversModule,
     RoutesModule,
     RouteSearchModule,
+    StageLocationsModule,
+    NotificationsModule,
     TripsModule,
   ],
 })

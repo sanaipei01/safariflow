@@ -48,7 +48,7 @@ export class AuthService {
     this.storage.remove(TOKEN_KEY);
     this.storage.remove(USER_KEY);
     this.currentUser.set(null);
-    void this.router.navigateByUrl('/auth/login');
+    void this.router.navigateByUrl('/welcome');
   }
 
   isLoggedIn(): boolean {

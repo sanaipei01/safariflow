@@ -11,6 +11,14 @@
       filterPlaceholder="Type to search"
       placeholder="Choose a stage"
     />
+    <p-button
+      label="Use my location"
+      icon="pi pi-map-marker"
+      [text]="true"
+      size="small"
+      [loading]="locating()"
+      (onClick)="useMyLocation()"
+    />
   </div>
 
   <p-button
@@ -35,6 +43,10 @@
 
   <p-button type="submit" label="Search" icon="pi pi-search" [loading]="loading()" />
 </form>
+
+@if (nearestNote(); as note) {
+  <p class="note">{{ note }}</p>
+}
 
 @if (recent().length) {
   <div class="recent">

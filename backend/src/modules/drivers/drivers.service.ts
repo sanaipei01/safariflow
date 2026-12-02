@@ -6,6 +6,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsRelations, Repository } from 'typeorm';
 import { MatatusService } from '../matatus/matatus.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { ListDriversQueryDto } from './dto/list-drivers-query.dto';
 import { DriverDetails, SaveDriverDto } from './dto/save-driver.dto';
 import { Driver } from './entities/driver.entity';
@@ -29,6 +30,7 @@ export class DriversService {
     @InjectRepository(Driver)
     private readonly driversRepository: Repository<Driver>,
     private readonly matatusService: MatatusService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async register(userId: number, dto: SaveDriverDto): Promise<Driver> {
@@ -97,15 +99,27 @@ export class DriversService {
       driver.vehicleCapacity,
       saccoId,
     );
-    return this.decide(id, { status: DriverStatus.APPROVED });
+    const approved = await this.decide(id, { status: DriverStatus.APPROVED });
+    await this.notifications.notifyMany(
+      [driver.userId],
+      'Registration approved',
+      'You are approved. An admin can now give you trips.',
+    );
+    return approved;
   }
 
   async reject(id: number, reason: string): Promise<Driver> {
-    await this.findPending(id);
-    return this.decide(id, {
+    const driver = await this.findPending(id);
+    const rejected = await this.decide(id, {
       status: DriverStatus.REJECTED,
       rejectionReason: reason,
     });
+    await this.notifications.notifyMany(
+      [driver.userId],
+      'Registration rejected',
+      `Your registration was rejected: ${reason}`,
+    );
+    return rejected;
   }
 
   /** Only a pending application can be decided, so a decision is never silently overwritten. */

@@ -1,7 +1,29 @@
 <main class="auth-page">
-  <div class="auth-card">
-    <h1 class="auth-brand">SafariFlow</h1>
-    <p class="auth-tagline">Matatu Management System</p>
-    <router-outlet />
-  </div>
+  <section class="auth-showcase" aria-label="About SafariFlow">
+    <div class="auth-logo">
+      <span class="auth-logo-mark" aria-hidden="true"><i class="pi pi-car"></i></span>
+      <span>Safari<span class="auth-logo-accent">Flow</span></span>
+    </div>
+
+    <div class="auth-pitch">
+      <p class="auth-overline">MATATU MANAGEMENT SYSTEM</p>
+      <h1>Move every journey forward.</h1>
+      <p>One connected workspace for passengers, drivers, and transport teams.</p>
+    </div>
+
+    <p class="auth-showcase-footer">
+      <span aria-hidden="true"></span>
+      Built for every ride.
+    </p>
+  </section>
+
+  <section class="auth-content" aria-label="Sign in or create an account">
+    <div class="auth-card">
+      <header class="auth-intro">
+        <h1 class="auth-brand">SafariFlow</h1>
+        <p class="auth-tagline">Matatu Management System</p>
+      </header>
+      <router-outlet />
+    </div>
+  </section>
 </main>

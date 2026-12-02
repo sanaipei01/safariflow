@@ -28,6 +28,8 @@ export class MatatuList implements OnInit {
   protected readonly saccos = signal<Sacco[]>([]);
   protected readonly loading = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly successMessage = signal<string | null>(null);
+  protected readonly adding = signal(false);
 
   private filters: MatatuFilters = {};
 
@@ -51,6 +53,16 @@ export class MatatuList implements OnInit {
 
   protected filterByStatus(status: MatatuStatus | null): void {
     this.filters = { ...this.filters, status: status ?? undefined };
+    this.load();
+  }
+
+  protected openAdd(): void {
+    this.successMessage.set(null);
+    this.adding.set(true);
+  }
+
+  protected onSaved(): void {
+    this.successMessage.set('Matatu saved successfully.');
     this.load();
   }
 

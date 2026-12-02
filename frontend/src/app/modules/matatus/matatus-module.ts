@@ -4,6 +4,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { DialogModule } from 'primeng/dialog';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
@@ -22,6 +23,7 @@ import { MatatusRoutingModule } from './matatus-routing-module';
     ButtonModule,
     CardModule,
     ConfirmDialogModule,
+    DialogModule,
     InputNumberModule,
     InputTextModule,
     MessageModule,

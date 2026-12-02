@@ -1,0 +1,96 @@
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.nearby {
+  min-width: 0;
+  padding: 1.5rem 1.25rem 0;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.map {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 12rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.875rem;
+  background: var(--surface);
+}
+
+.item i {
+  color: var(--accent);
+}
+
+.info {
+  display: flex;
+  flex: 1 1 8rem;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.info small {
+  color: var(--text-muted);
+}
+
+a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+h3 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.bell {
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.bell.on {
+  color: var(--accent);
+}
+
+.away {
+  font-weight: 600;
+}
+
+.empty {
+  color: var(--text-muted);
+}
+
+.item > a,
+.item > .away,
+.item > .empty {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.item > .empty {
+  flex: 1 1 100%;
+}

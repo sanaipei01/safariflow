@@ -21,6 +21,9 @@
       <a [routerLink]="tab.url" routerLinkActive="active" [routerLinkActiveOptions]="activeOptions">
         <i class="pi" [class]="tab.icon" aria-hidden="true"></i>
         <span>{{ tab.label }}</span>
+        @if (tab.icon === 'pi-bell' && unread()) {
+          <b class="dot" aria-label="Unread notifications">{{ unread() }}</b>
+        }
       </a>
     }
   </nav>

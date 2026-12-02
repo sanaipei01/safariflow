@@ -1,3 +1,7 @@
+:host {
+  display: block;
+  padding: 1.25rem;
+}
 .status-card {
   margin-bottom: 1.5rem;
 }

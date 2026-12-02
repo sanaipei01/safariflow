@@ -9,7 +9,7 @@ export interface RouteMatch {
   routeName: string;
   routeNumber: string | null;
   fare: number | null;
-  /** The stops from the origin to the destination, both included. */
+  /** The stops from the origin to the destination, both included. A route is also searchable backwards, so they come reversed. */
   stops: string[];
 }
 
@@ -20,7 +20,7 @@ export interface RouteResult extends RouteMatch {
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
-/** Routes that reach `to` after `from`, shortest ride first. */
+/** Routes that connect the two stages in either direction, shortest ride first. */
 export function matchRoutes(
   routes: Route[],
   from: string,
@@ -31,15 +31,20 @@ export function matchRoutes(
     const names = route.stages.map((stage) => stage.name);
     const start = names.findIndex((name) => same(name, from));
     const end = names.findIndex((name) => same(name, to));
-    if (start !== -1 && end > start) {
-      matches.push({
-        routeId: route.id,
-        routeName: route.name,
-        routeNumber: route.routeNumber,
-        fare: route.fare,
-        stops: names.slice(start, end + 1),
-      });
+    if (start === -1 || end === -1 || start === end) {
+      continue;
     }
+    matches.push({
+      routeId: route.id,
+      routeName: route.name,
+      routeNumber: route.routeNumber,
+      fare: route.fare,
+      // against the route's own direction the same stops are ridden in reverse
+      stops:
+        end > start
+          ? names.slice(start, end + 1)
+          : names.slice(end, start + 1).reverse(),
+    });
   }
   return matches.sort(
     (a, b) =>

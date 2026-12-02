@@ -48,8 +48,21 @@ describe('matchRoutes', () => {
     expect(match).toMatchObject({ routeNumber: '237', fare: 100 });
   });
 
-  it('only matches in the direction the route travels', () => {
-    expect(matchRoutes([thika], 'Thika', 'CBD')).toEqual([]);
+  it('also matches the way back, with the stops in reverse', () => {
+    const [match] = matchRoutes([thika], 'Thika', 'CBD');
+
+    expect(match).toMatchObject({
+      routeName: 'Thika Road',
+      routeNumber: '237',
+      fare: 100,
+    });
+    expect(match.stops).toEqual(['Thika', 'Githurai', 'CBD']);
+  });
+
+  it('reverses only the stops between the two stages', () => {
+    const [match] = matchRoutes([thika], 'Thika', 'Githurai');
+
+    expect(match.stops).toEqual(['Thika', 'Githurai']);
   });
 
   it('ignores capital letters and finds stages in the middle of a route', () => {

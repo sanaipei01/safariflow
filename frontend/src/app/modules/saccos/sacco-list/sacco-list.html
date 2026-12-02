@@ -6,7 +6,12 @@
   <p-message severity="error" role="alert">{{ message }}</p-message>
 }
 
-<p-table [value]="saccos()" [loading]="loading()" [tableStyle]="{ 'min-width': '36rem' }">
+<p-table
+  class="admin-table"
+  [value]="saccos()"
+  [loading]="loading()"
+  [tableStyle]="{ 'min-width': '36rem' }"
+>
   <ng-template #header>
     <tr>
       <th>Name</th>
@@ -17,10 +22,10 @@
   </ng-template>
   <ng-template #body let-sacco>
     <tr>
-      <td>{{ sacco.name }}</td>
-      <td>{{ sacco.registrationNumber }}</td>
-      <td>{{ sacco.phone || '-' }}</td>
-      <td class="actions">
+      <td data-label="Name">{{ sacco.name }}</td>
+      <td data-label="Registration number">{{ sacco.registrationNumber }}</td>
+      <td data-label="Phone">{{ sacco.phone || '-' }}</td>
+      <td class="actions" data-label="Actions">
         <p-button
           label="Edit"
           icon="pi pi-pencil"
