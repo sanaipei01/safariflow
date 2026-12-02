@@ -6,6 +6,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './modules/auth/auth.module';
 import { DriversModule } from './modules/drivers/drivers.module';
 import { MatatusModule } from './modules/matatus/matatus.module';
+import { RouteSearchModule } from './modules/route-search/route-search.module';
 import { RoutesModule } from './modules/routes/routes.module';
 import { SaccosModule } from './modules/saccos/saccos.module';
 import { UsersModule } from './modules/users/users.module';
@@ -33,6 +34,7 @@ import { UsersModule } from './modules/users/users.module';
     MatatusModule,
     DriversModule,
     RoutesModule,
+    RouteSearchModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
